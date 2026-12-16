@@ -1,0 +1,52 @@
+{
+  "files": [
+    {
+      "name": "git",
+      "file": "Git-2.56.1.2-64-bit.exe",
+      "url": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/Git-2.56.1.2-64-bit.exe"
+    },
+    {
+      "name": "node",
+      "file": "node-v26.15.0-x64.msi",
+      "url": "https://nodejs.org/dist/v26.15.0/node-v26.15.0-x64.msi"
+    },
+    {
+      "name": "dotnet-sdk",
+      "file": "dotnet-sdk-10.0.405-win-x64.exe",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-win-x64.exe"
+    },
+    {
+      "name": "nuget",
+      "file": "nuget.exe",
+      "url": "https://dist.nuget.org/win-x86-commandline/latest/nuget.exe"
+    },
+    {
+      "name": "coretools",
+      "file": "microsoft.crmsdk.coretools.9.1.0.217.nupkg",
+      "url": "https://www.nuget.org/api/v2/package/Microsoft.CrmSdk.CoreTools/9.1.0.217"
+    },
+    {
+      "name": "xrm-powershell",
+      "file": "microsoft.xrm.data.powershell.2.8.21.nupkg",
+      "url": "https://www.powershellgallery.com/api/v2/package/Microsoft.Xrm.Data.PowerShell/2.8.21"
+    },
+    {
+      "name": "vs-buildtools-bootstrapper",
+      "file": "vs_buildtools.exe",
+      "url": "https://aka.ms/vs/17/release/vs_buildtools.exe"
+    },
+    {
+      "name": "spkl-onprem",
+      "file": "spkl.onprem.REPLACE_VERSION.nupkg",
+      "nugetFeed": "https://gitlab.corp.local/api/v4/projects/REPLACE_PROJECT_ID/packages/nuget/index.json",
+      "packageId": "spkl.onprem",
+      "version": "REPLACE_VERSION"
+    }
+  ],
+  "vsComponents": [
+    "Microsoft.VisualStudio.Workload.ManagedDesktopBuildTools",
+    "Microsoft.Net.Component.4.6.2.TargetingPack",
+    "Microsoft.Net.Component.4.8.TargetingPack",
+    "Microsoft.VisualStudio.Component.NuGet.BuildTools"
+  ]
+}
