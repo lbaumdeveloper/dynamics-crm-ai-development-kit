@@ -1,0 +1,39 @@
+{
+  "baseBranch": "origin/main",
+  "solution": {
+    "uniqueName": "Contoso",
+    "folder": "solution/src",
+    "mapFile": "solution/map.xml",
+    "packageType": "Unmanaged",
+    "outputDirectory": "out"
+  },
+  "build": {
+    "solutionFile": "Contoso.sln",
+    "configuration": "Release",
+    "testProjects": ["tests/Contoso.Plugins.Tests/Contoso.Plugins.Tests.csproj"],
+    "testLoggers": ["trx"]
+  },
+  "plugins": [
+    {
+      "name": "Contoso.Plugins",
+      "paths": ["src/Contoso.Plugins", "src/Contoso.Common"],
+      "spklPath": "src/Contoso.Plugins",
+      "spklProfile": "default"
+    }
+  ],
+  "webResources": {
+    "packageFolder": "webresources",
+    "files": [
+      { "source": "^webresources/src/(.+)\\.ts$", "output": "webresources/dist/$1.js", "uniqueName": "con_/scripts/$1.js" },
+      { "source": "^webresources/static/(.+\\.(html|css|png|svg|gif|ico))$", "output": "webresources/static/$1", "uniqueName": "con_/$1" }
+    ]
+  },
+  "spkl": {
+    "exe": "spkl.exe",
+    "pluginArgs": ["plugins", "{path}", "{connection}", "/p:{profile}"]
+  },
+  "dev": {
+    "url": "https://crm.corp.local/ContosoDev",
+    "credentialTarget": "CrmDev:deploy"
+  }
+}

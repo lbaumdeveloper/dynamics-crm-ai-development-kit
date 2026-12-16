@@ -44,6 +44,15 @@ Test-Check 'Microsoft.Xrm.Data.PowerShell' {
 }
 Test-Check 'spkl.onprem' { (Get-Command 'spkl*.exe' -ErrorAction Stop | Select-Object -First 1).Source }
 Test-Check 'claude' { claude --version }
+Test-Check 'crmkit on PATH' { (Get-Command crmkit.cmd -ErrorAction Stop).Source }
+Test-Check 'crm-dev MCP server' {
+    $exe = 'C:\Program Files\ClaudeCode\mcp\crm-dev\CrmDevMcp.exe'
+    if (Test-Path $exe) { $exe }
+}
+Test-Check 'managed-mcp.json valid' {
+    $mcp = Get-Content 'C:\Program Files\ClaudeCode\managed-mcp.json' -Raw | ConvertFrom-Json
+    if ($mcp.mcpServers.'crm-dev'.env.CRM_DEV_URL -match '^https?://') { $mcp.mcpServers.'crm-dev'.env.CRM_DEV_URL }
+}
 Test-Check 'managed-settings.json valid' {
     $settings = Get-Content 'C:\Program Files\ClaudeCode\managed-settings.json' -Raw | ConvertFrom-Json
     if ($settings.allowedProviders -contains 'customEndpoint' -and $settings.env.ANTHROPIC_BASE_URL) { $settings.env.ANTHROPIC_BASE_URL }

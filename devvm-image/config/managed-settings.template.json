@@ -1,5 +1,7 @@
 {
-  "allowedProviders": ["customEndpoint"],
+  "allowedProviders": [
+    "customEndpoint"
+  ],
   "apiKeyHelper": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"C:\\Program Files\\ClaudeCode\\Get-GatewayToken.ps1\"",
   "env": {
     "ANTHROPIC_BASE_URL": "{{GATEWAY_URL}}",
@@ -29,7 +31,18 @@
       "PowerShell(dotnet build *)",
       "PowerShell(dotnet test *)",
       "PowerShell(msbuild *)",
-      "PowerShell(npm run *)"
+      "PowerShell(npm run *)",
+      "PowerShell(crmkit build *)",
+      "PowerShell(crmkit test *)",
+      "PowerShell(crmkit lint *)",
+      "PowerShell(crmkit pack *)",
+      "PowerShell(crmkit changes *)",
+      "mcp__crm-dev"
+    ],
+    "ask": [
+      "PowerShell(crmkit deploy-dev *)",
+      "PowerShell(crmkit import *)",
+      "Bash(crmkit.cmd *)"
     ],
     "deny": [
       "WebFetch",
@@ -46,7 +59,13 @@
   "allowManagedPermissionRulesOnly": true,
   "allowManagedHooksOnly": true,
   "allowManagedMcpServersOnly": true,
-  "allowedMcpServers": [],
+  "allowedMcpServers": [
+    {
+      "serverCommand": [
+        "C:\\Program Files\\ClaudeCode\\mcp\\crm-dev\\CrmDevMcp.exe"
+      ]
+    }
+  ],
   "disableClaudeAiConnectors": true,
   "enableArtifact": false
 }

@@ -4,7 +4,8 @@
     One-time setup of the developer account inside the VM. Run as the standard user, not as admin.
 .DESCRIPTION
     Stores the per-developer LLM gateway token (DPAPI, current user), stores the CE dev-org deploy
-    account in Windows Credential Manager, sets the git identity and optionally clones the repo.
+    account and the read-only query account in Windows Credential Manager, sets the git identity and
+    optionally clones the repo.
     Secrets are typed in by the developer; nothing is passed on the command line.
 #>
 [CmdletBinding()]
@@ -13,7 +14,9 @@ param(
     [Parameter(Mandatory)][string]$GitUserEmail,
     [string]$RepoUrl,
     [string]$DeployCredentialTarget = 'CrmDev:deploy',
-    [switch]$SkipDeployCredential
+    [string]$ReadCredentialTarget = 'CrmDev:read',
+    [switch]$SkipDeployCredential,
+    [switch]$SkipReadCredential
 )
 
 $ErrorActionPreference = 'Stop'
@@ -90,6 +93,12 @@ if (-not $SkipDeployCredential) {
     $deploy = Get-Credential -Message 'CE dev org deploy account (DOMAIN\user)'
     [CredentialStore]::Write($DeployCredentialTarget, $deploy.UserName, $deploy.GetNetworkCredential().Password)
     Write-Host "Deploy account stored in Credential Manager as '$DeployCredentialTarget'."
+}
+
+if (-not $SkipReadCredential) {
+    $read = Get-Credential -Message 'CE dev org read-only account for the crm-dev MCP tools (DOMAIN\user)'
+    [CredentialStore]::Write($ReadCredentialTarget, $read.UserName, $read.GetNetworkCredential().Password)
+    Write-Host "Read-only account stored in Credential Manager as '$ReadCredentialTarget'."
 }
 
 git config --global user.name $GitUserName

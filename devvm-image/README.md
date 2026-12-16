@@ -18,6 +18,8 @@ One VM per developer; the AI agent runs inside it as a standard user.
 | spkl.onprem | set in installers.json | GitLab NuGet feed → `installers/` → `C:\Tools\spkl.onprem` |
 | Claude Code | 2.1.345 (stable channel today) | internal npm mirror → `C:\Program Files\ClaudeCode\bin` |
 | Codex CLI (optional, off) | 0.177.4 | internal npm mirror |
+| crmkit (build/test/pack/deploy scripts) | this repo, `crm-kit/` | `C:\Tools\crm-kit`, `crmkit` on PATH |
+| crm-dev MCP server (read-only dev org tools) | this repo, `crm-dev-mcp/` | built with `dotnet publish` from the NuGet mirror → `C:\Program Files\ClaudeCode\mcp\crm-dev` |
 
 Plugins can target .NET Framework 4.6.2 or 4.8; both targeting packs are installed and checked by `vm/Test-DevImage.ps1`. A 4.8 plugin only runs if the CE server itself has .NET Framework 4.8 installed (not verified for your server).
 
@@ -27,6 +29,8 @@ Licensing: FakeXrmEasy 1.x (`FakeXrmEasy.9`) is MIT; 2.x and later need a commer
 ## Policy baked into the image
 
 - `C:\Program Files\ClaudeCode\managed-settings.json` from `config/managed-settings.template.json`: gateway pinned with `allowedProviders: ["customEndpoint"]`, gateway token via `apiKeyHelper`, updates off (`DISABLE_UPDATES`), bypass mode disabled, only managed permission rules, hooks and MCP servers, WebFetch/WebSearch denied.
+- `C:\Program Files\ClaudeCode\managed-mcp.json` from `config/managed-mcp.template.json`: only the `crm-dev` server loads (exclusive control), with `CRM_DEV_URL` from the build variables.
+- Permission rules: `crmkit build|test|lint|pack|changes` and all `crm-dev` MCP tools run without asking; `crmkit deploy-dev` and `crmkit import` always ask.
 - `C:\Program Files\ClaudeCode`, `C:\Tools` and the global npm folder: Users read/execute only.
 - Proxy set for machine env (`HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY`), WinHTTP, git, npm and NuGet. This is convenience; the firewall in front of the VM is the control.
 - NuGet and npm point only at the internal mirror.
@@ -35,7 +39,7 @@ Licensing: FakeXrmEasy 1.x (`FakeXrmEasy.9`) is MIT; 2.x and later need a commer
 
 ## Build
 
-Prerequisites on the build host: Windows with Hyper-V, Packer 1.11+, a Windows 11 Enterprise ISO and key, and a build switch that reaches the npm mirror. Packer serves `installers/` over HTTP from the host, so allow inbound TCP 8000-9000 from the build switch.
+Prerequisites on the build host: Windows with Hyper-V, Packer 1.11+, a Windows 11 Enterprise ISO and key, a clone of this whole repository (the build copies `crm-kit/` and `crm-dev-mcp/`), and a build switch that reaches the npm and NuGet mirrors. The NuGet mirror must proxy nuget.org for the MCP server's packages (`ModelContextProtocol`, `Microsoft.Extensions.Hosting`). Packer serves `installers/` over HTTP from the host, so allow inbound TCP 8000-9000 from the build switch.
 
 1. On a machine with internet access:
    ```powershell
@@ -77,7 +81,7 @@ Sign in as `dev`, then:
 C:\Tools\vm\Initialize-DevUser.ps1 -GitUserName 'Name' -GitUserEmail 'name@company' -RepoUrl 'https://git.corp.local/crm/solution.git'
 ```
 
-It asks for the gateway token (stored DPAPI-protected for `dev`) and the CE dev-org deploy account (stored in Credential Manager as `CrmDev:deploy`). Git credentials are stored by Git Credential Manager on first clone.
+It asks for the gateway token (stored DPAPI-protected for `dev`), the CE dev-org deploy account (Credential Manager `CrmDev:deploy`, used by `crmkit deploy-dev`) and the read-only account (`CrmDev:read`, used by the crm-dev MCP server). Git credentials are stored by Git Credential Manager on first clone.
 
 ## Verified vs. not verified
 
