@@ -84,6 +84,39 @@ crmkit test
 - Features: `implement-feature` skill. Reviews: `review-change` skill.
 - Push the branch and open a merge request. Test and prod are reached only through the pipeline.
 
+## 9. CI/CD gate (GitLab)
+
+The pipeline is [solution-template/.gitlab-ci.yml](../solution-template/.gitlab-ci.yml):
+
+| Stage | Job | Runs on | What it does |
+|---|---|---|---|
+| verify | `lint` | MRs, `main` | `crmkit lint`: build with analyzer warnings as errors, ESLint |
+| verify | `test` | MRs, `main` | `crmkit test`, JUnit report in the MR |
+| package | `package` | MRs, `main` | Build and pack the solution zip (artifact) |
+| deploy | `deploy_test` | `main` only, manual | Import the zip into the test org and publish |
+
+### Runner
+
+1. Create a Windows VM from the golden image (it has every build tool and crmkit) on a separate network segment, not the developer VLAN. It needs GitLab, the package mirrors and the test org, nothing else. Don't give it a gateway token, so Claude Code on it can't run.
+2. Install GitLab Runner as a service with the **shell** executor and register two runners on it (or on two VMs):
+   - tags `windows`, `crm`: runs lint, test and package for every branch
+   - tags `windows`, `crm`, `deploy`, marked **protected**: runs `deploy_test`, only for protected branches
+   Only the deploy runner needs a network path to the test org.
+
+### Variables
+
+In the solution project, Settings > CI/CD > Variables, environment scope `test`, protected and masked: `CRM_TEST_URL`, `CRM_USERNAME` (`DOMAIN\user`), `CRM_PASSWORD`. Use a test-org deploy account that is not any developer's account. Protected variables are only exposed on protected branches, so MR pipelines never see them.
+
+### The human gate
+
+- Protect `main`: no direct pushes, merge only through an MR. Require at least one approval (MR approval rules).
+- `deploy_test` is a manual job on `main`. GitLab only lets users who may merge to `main` run it.
+- On GitLab Premium or Ultimate you can also make `test` a protected environment with [deployment approvals](https://docs.gitlab.com/ci/environments/deployment_approvals/), so a named approver must sign off each deploy. Required MR approvals and protected environments are paid-tier features; on Free the gate is the protected branch plus the manual job.
+
+### Not included: Power Apps solution checker
+
+The checker can analyze on-prem solutions, but only as a Microsoft cloud service: it needs a Microsoft Entra tenant and app registration and uploads the solution to Azure ([Microsoft docs](https://learn.microsoft.com/power-platform/alm/checker-api/overview)). That conflicts with the no-internet setup, so the pipeline relies on Roslyn analyzers, ESLint and unit tests instead. If you accept the upload, it can be added as a separate job on a runner with access to the checker endpoint.
+
 ## Not verified yet
 
 Everything here has been written and unit-tested outside your network; none of it has run against your servers. To test first:
@@ -92,3 +125,4 @@ Everything here has been written and unit-tested outside your network; none of i
 - NTLM from the non-domain-joined VM to the dev org (MCP server and crmkit).
 - spkl.onprem's command line (`spkl.pluginArgs` in `crmkit.json`).
 - Web resource upload and solution import through `CrmServiceClient` with `AuthType=AD`.
+- The GitLab pipeline on a real Windows runner (the YAML parses; the jobs have not run).

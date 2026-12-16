@@ -25,6 +25,7 @@ param(
     [string]$OutputDirectory,
     [string]$ZipFile,
     [string]$Url,
+    [string[]]$Logger,
     [switch]$IncludeSolution,
     [switch]$PlanOnly,
     [switch]$Force
@@ -35,6 +36,7 @@ Import-Module (Join-Path $PSScriptRoot 'CrmKit.psm1') -Force
 
 $config = Get-CrmKitConfig
 if ($Configuration) { $config.build.configuration = $Configuration }
+if ($Logger) { $config.build.testLoggers = $Logger }
 
 switch ($Command) {
     'build' { Invoke-CrmKitBuild -Config $config }
