@@ -1,0 +1,52 @@
+{
+  "allowedProviders": ["customEndpoint"],
+  "apiKeyHelper": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"C:\\Program Files\\ClaudeCode\\Get-GatewayToken.ps1\"",
+  "env": {
+    "ANTHROPIC_BASE_URL": "{{GATEWAY_URL}}",
+    "HTTPS_PROXY": "{{PROXY_URL}}",
+    "HTTP_PROXY": "{{PROXY_URL}}",
+    "NO_PROXY": "{{NO_PROXY}}",
+    "DISABLE_UPDATES": "1",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "CLAUDE_CODE_GIT_BASH_PATH": "C:\\Program Files\\Git\\bin\\bash.exe"
+  },
+  "permissions": {
+    "disableBypassPermissionsMode": "disable",
+    "defaultMode": "default",
+    "allow": [
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(dotnet build *)",
+      "Bash(dotnet test *)",
+      "Bash(msbuild *)",
+      "Bash(npm run *)",
+      "Bash(npx tsc *)",
+      "Bash(npx eslint *)",
+      "PowerShell(git status)",
+      "PowerShell(git diff *)",
+      "PowerShell(git log *)",
+      "PowerShell(dotnet build *)",
+      "PowerShell(dotnet test *)",
+      "PowerShell(msbuild *)",
+      "PowerShell(npm run *)"
+    ],
+    "deny": [
+      "WebFetch",
+      "WebSearch",
+      "Read(//**/*.pfx)",
+      "Read(//**/*.snk)",
+      "Read(~/AppData/Local/ClaudeGateway/**)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "PowerShell(git push --force *)",
+      "PowerShell(git push -f *)"
+    ]
+  },
+  "allowManagedPermissionRulesOnly": true,
+  "allowManagedHooksOnly": true,
+  "allowManagedMcpServersOnly": true,
+  "allowedMcpServers": [],
+  "disableClaudeAiConnectors": true,
+  "enableArtifact": false
+}
