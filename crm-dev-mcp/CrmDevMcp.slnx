@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CrmDevMcp/CrmDevMcp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CrmDevMcp.Tests/CrmDevMcp.Tests.csproj" />
+  </Folder>
+</Solution>

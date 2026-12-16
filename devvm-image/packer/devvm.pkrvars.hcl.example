@@ -8,6 +8,7 @@ proxy_url    = "http://egress-proxy.corp.local:3128"
 no_proxy     = "crm-dev.corp.local,localhost,127.0.0.1"
 npm_registry = "https://packages.corp.local/npm/npm-mirror/"
 nuget_source = "https://packages.corp.local/nuget/nuget-mirror/v3/index.json"
+crm_dev_url  = "https://crm-dev.corp.local/ContosoDev"
 
 claude_code_version = "2.1.345"
 install_codex       = false

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "crm-dev": {
+      "type": "stdio",
+      "command": "C:\\Program Files\\ClaudeCode\\mcp\\crm-dev\\CrmDevMcp.exe",
+      "args": [],
+      "env": {
+        "CRM_DEV_URL": "{{CRM_DEV_URL}}",
+        "CRM_DEV_API_VERSION": "{{CRM_DEV_API_VERSION}}",
+        "CRM_DEV_CREDENTIAL": "CrmDev:read"
+      }
+    }
+  }
+}

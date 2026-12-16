@@ -76,6 +76,16 @@ variable "nuget_source" {
   description = "Internal NuGet v3 feed URL (index.json)."
 }
 
+variable "crm_dev_url" {
+  type        = string
+  description = "Dev org URL including the org name, e.g. https://crm-dev.corp.local/ContosoDev."
+}
+
+variable "crm_dev_api_version" {
+  type    = string
+  default = "v9.0"
+}
+
 variable "build_proxy_url" {
   type    = string
   default = ""
@@ -119,6 +129,8 @@ locals {
     "NO_PROXY_LIST=${var.no_proxy}",
     "NPM_REGISTRY=${var.npm_registry}",
     "NUGET_SOURCE=${var.nuget_source}",
+    "CRM_DEV_URL=${var.crm_dev_url}",
+    "CRM_DEV_API_VERSION=${var.crm_dev_api_version}",
     "BUILD_PROXY_URL=${var.build_proxy_url}",
     "CLAUDE_CODE_VERSION=${var.claude_code_version}",
     "INSTALL_CODEX=${var.install_codex}",
@@ -184,6 +196,8 @@ build {
       "${path.root}/../vm",
       "${path.root}/../build/installers.json",
       "${path.root}/../build/installers.lock.json",
+      "${path.root}/../../crm-kit",
+      "${path.root}/../../crm-dev-mcp",
     ]
     destination = "C:\\Build\\"
   }
@@ -208,6 +222,7 @@ build {
       "${path.root}/../provision/30-node.ps1",
       "${path.root}/../provision/40-crm-tools.ps1",
       "${path.root}/../provision/50-agents.ps1",
+      "${path.root}/../provision/60-crm-kit.ps1",
       "${path.root}/../provision/70-policy.ps1",
     ]
   }

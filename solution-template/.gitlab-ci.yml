@@ -1,0 +1,73 @@
+# CI/CD gate for a Dynamics 365 CE on-prem solution repo.
+# Runs on a self-hosted Windows GitLab Runner (shell executor) built from the dev VM golden image,
+# so crmkit, MSBuild, Node, SolutionPackager and Microsoft.Xrm.Data.PowerShell are installed.
+#
+# CI/CD variables (Settings > CI/CD > Variables), all Protected and Masked where possible:
+#   CRM_TEST_URL   test org URL, e.g. https://crm-test.corp.local/ContosoTest   (environment scope: test)
+#   CRM_USERNAME   deploy account for the test org, DOMAIN\user                  (environment scope: test)
+#   CRM_PASSWORD   its password                                                   (environment scope: test)
+
+variables:
+  GIT_CLEAN_FLAGS: -ffdx
+  CRMKIT: C:\Tools\crm-kit\bin\crmkit.cmd
+  PACKAGE_TYPE: Unmanaged
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+default:
+  tags: [windows, crm]
+  interruptible: true
+
+stages:
+  - verify
+  - package
+  - deploy
+
+lint:
+  stage: verify
+  script:
+    - '& $env:CRMKIT lint'
+
+test:
+  stage: verify
+  script:
+    - '& $env:CRMKIT test -Logger "junit;LogFileName={assembly}.junit.xml"'
+  artifacts:
+    when: always
+    paths:
+      - out/test-results/
+    reports:
+      junit: out/test-results/*.junit.xml
+
+package:
+  stage: package
+  needs: [lint, test]
+  script:
+    - '& $env:CRMKIT build'
+    - '& $env:CRMKIT pack -PackageType $env:PACKAGE_TYPE -OutputDirectory out/package'
+  artifacts:
+    paths:
+      - out/package/*.zip
+    expire_in: 30 days
+
+deploy_test:
+  stage: deploy
+  needs: [package]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  allow_failure: false
+  interruptible: false
+  resource_group: crm-test
+  tags: [windows, crm, deploy]
+  environment:
+    name: test
+    url: $CRM_TEST_URL
+  script:
+    - '$zip = Get-ChildItem out/package/*.zip | Select-Object -First 1'
+    - '& $env:CRMKIT import -ZipFile $zip.FullName -Url $env:CRM_TEST_URL'
